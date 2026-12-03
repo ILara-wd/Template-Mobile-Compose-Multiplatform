@@ -1,0 +1,1 @@
+Al crear un entrenamiento puedes elegir los días de la semana en que se repite y hasta cuándo; en la agenda, al tocar una sesión de entrenamiento puedes marcar si asistió o faltó, cancelarla o moverla de fecha y hora.

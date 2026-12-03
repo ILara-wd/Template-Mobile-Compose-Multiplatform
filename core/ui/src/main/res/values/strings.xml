@@ -44,6 +44,11 @@
     <string name="payment_status_paid">Pagado</string>
     <string name="payment_status_pending">Pendiente de pago</string>
 
+    <!-- Estado de la sesión de entrenamiento -->
+    <string name="occurrence_status_attended">Asistió</string>
+    <string name="occurrence_status_missed">Faltó</string>
+    <string name="occurrence_status_cancelled">Cancelada</string>
+
     <!-- Resultado de torneo (README §5.4) -->
     <string name="medal_gold">Oro</string>
     <string name="medal_silver">Plata</string>

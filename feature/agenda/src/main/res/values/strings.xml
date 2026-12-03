@@ -56,4 +56,36 @@
     <string name="training_notes_attach">Adjuntar archivo</string>
     <string name="training_save_cta">Guardar entrenamiento</string>
     <string name="training_sync_note">Se sincronizará con el calendario compartido familiar.</string>
+
+    <!-- P06 Acciones de una sesión de entrenamiento -->
+    <string name="agenda_action_when">%1$s · %2$s</string>
+    <string name="agenda_action_attended">Asistió</string>
+    <string name="agenda_action_missed">Faltó</string>
+    <string name="agenda_action_cancel">Cancelar sesión</string>
+    <string name="agenda_action_move">Mover sesión</string>
+    <string name="agenda_action_clear">Quitar marca</string>
+    <string name="agenda_action_future_hint">Disponible desde el día de la sesión</string>
+    <string name="agenda_action_cancelled_hint">Quita la marca para pasar lista</string>
+
+    <!-- P07 Repetir -->
+    <string name="training_date_from">Desde</string>
+    <string name="training_until">Hasta</string>
+    <string name="training_until_none">Sin fecha de fin</string>
+    <string name="training_until_pick">Elegir fecha</string>
+    <string name="training_until_error">La fecha final no puede ser anterior al inicio</string>
+    <string name="training_repeat">Repetir</string>
+    <string name="training_repeat_hint">Sin días elegidos es una sola sesión</string>
+    <string name="training_days_and">%1$s y %2$s</string>
+    <string name="training_repeat_summary_from">%1$s · desde %2$s</string>
+    <string name="training_repeat_summary_until">%1$s · desde %2$s hasta %3$s</string>
+
+    <!-- P07 Alcance al editar -->
+    <string name="training_scope_title">¿Qué sesiones quieres cambiar?</string>
+    <string name="training_scope_this_only">Solo esta sesión</string>
+    <string name="training_scope_this_only_hint">Las demás no cambian</string>
+    <string name="training_scope_following">Esta y las siguientes</string>
+    <string name="training_scope_following_hint">Las anteriores se conservan con su asistencia</string>
+    <string name="training_scope_all">Todas las sesiones</string>
+    <string name="training_scope_all_hint">Se aplica a toda la serie</string>
+    <string name="training_scope_confirm">Continuar</string>
 </resources>

@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -28,6 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -38,8 +40,11 @@ import com.invex.sportkid.core.designsystem.preview.SkPreviews
 import com.invex.sportkid.core.designsystem.theme.SkElevation
 import com.invex.sportkid.core.designsystem.theme.SportKidTheme
 import com.invex.sportkid.core.designsystem.theme.full
+import com.invex.sportkid.core.model.OccurrenceStatus
 import com.invex.sportkid.core.model.PaymentStatus
 import com.invex.sportkid.core.model.Sport
+
+private const val CancelledAlpha = 0.6f
 
 /** Punto con el color del hijo (calendario, chips, leyendas). */
 @Composable
@@ -79,6 +84,7 @@ fun PaymentStatusChip(status: PaymentStatus, modifier: Modifier = Modifier) {
 /**
  * O5. Card de evento: acento lateral del deporte, horario, hijo, título, icono del deporte,
  * lugar, costo con estado de pago y, si está pendiente, la franja "Toca para saldar".
+ * Con [occurrenceStatus] (sesión de entrenamiento) muestra su chip; si está cancelada se atenúa y tacha el título.
  */
 @Composable
 fun EventCard(
@@ -95,7 +101,9 @@ fun EventCard(
     paymentStatus: PaymentStatus? = null,
     onClick: (() -> Unit)? = null,
     onSettlePayment: (() -> Unit)? = null,
+    occurrenceStatus: OccurrenceStatus? = null,
 ) {
+    val cancelled = occurrenceStatus == OccurrenceStatus.CANCELLED
     val colors = MaterialTheme.colorScheme
     val sportColors = sport.colors()
     val body: @Composable () -> Unit = {
@@ -135,6 +143,7 @@ fun EventCard(
                                     color = colors.onSurface,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
+                                    textDecoration = if (cancelled) TextDecoration.LineThrough else null,
                                 )
                                 if (subtitle != null) {
                                     Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
@@ -165,6 +174,9 @@ fun EventCard(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
+                        }
+                        if (occurrenceStatus != null && occurrenceStatus != OccurrenceStatus.SCHEDULED) {
+                            OccurrenceStatusChip(occurrenceStatus)
                         }
                     }
                     if (cost != null) {
@@ -216,7 +228,7 @@ fun EventCard(
     if (onClick != null) {
         Surface(
             onClick = onClick,
-            modifier = modifier.fillMaxWidth(),
+            modifier = modifier.fillMaxWidth().alpha(if (cancelled) CancelledAlpha else 1f),
             shape = shape,
             color = colors.surfaceContainerLowest,
             shadowElevation = SkElevation.card,
@@ -224,7 +236,7 @@ fun EventCard(
         )
     } else {
         Surface(
-            modifier = modifier.fillMaxWidth(),
+            modifier = modifier.fillMaxWidth().alpha(if (cancelled) CancelledAlpha else 1f),
             shape = shape,
             color = colors.surfaceContainerLowest,
             shadowElevation = SkElevation.card,
@@ -261,6 +273,24 @@ private fun EventCardPreview() = SportKidTheme {
             costLabel = "Uso de alberca olímpica",
             cost = "$200 MXN",
             paymentStatus = PaymentStatus.PAID,
+        )
+        EventCard(
+            sport = Sport.TAEKWONDO,
+            title = "Clase de Poomsae y Combate",
+            time = "17:30 - 19:00 hrs",
+            athleteName = "Mateo",
+            athleteColor = SportKidTheme.sportColors.athlete.blue,
+            place = "Doyang Central Coyoacán",
+            occurrenceStatus = OccurrenceStatus.ATTENDED,
+        )
+        EventCard(
+            sport = Sport.TAEKWONDO,
+            title = "Clase de Poomsae y Combate",
+            time = "17:30 - 19:00 hrs",
+            athleteName = "Mateo",
+            athleteColor = SportKidTheme.sportColors.athlete.blue,
+            place = "Doyang Central Coyoacán",
+            occurrenceStatus = OccurrenceStatus.CANCELLED,
         )
     }
 }

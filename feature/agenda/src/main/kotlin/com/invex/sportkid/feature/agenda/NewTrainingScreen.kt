@@ -82,9 +82,9 @@ private data class PlaceSuggestion(val label: String, val value: String, @Drawab
 
 /**
  * P07. Formulario "Nuevo entrenamiento" (plantilla T3): deportista, disciplina, fecha, hora y
- * duración, lugar con sugerencias, costo y pago, recordatorio familiar y notas compartidas.
+ * duración, repetición semanal con vigencia, lugar con sugerencias, costo y pago, recordatorio familiar y notas compartidas.
  *
- * Guardar está habilitado con deportista, disciplina y lugar.
+ * Guardar está habilitado con deportista, disciplina y lugar (y, si repite, con "Hasta" no anterior a "Desde").
  */
 @Composable
 fun NewTrainingScreen(
@@ -130,6 +130,7 @@ fun NewTrainingScreen(
             AthleteSection(athletes, state.athleteId, onSelect = { state.athleteId = it }, modifier = section)
             SportSection(state.sport, onSelect = { state.sport = it }, modifier = section)
             ScheduleCard(state, modifier = section)
+            RecurrenceCard(state, modifier = section)
             PlaceSection(state.place, onPlaceChange = { state.place = it })
             CostCard(state, modifier = section)
             ReminderSection(state.reminder, onSelect = { state.reminder = it }, modifier = section)
@@ -270,8 +271,8 @@ private fun ScheduleCard(state: NewTrainingState, modifier: Modifier = Modifier)
     FormCard(modifier, spacing = 0) {
         Row(horizontalArrangement = Arrangement.spacedBy(SportKidTheme.spacing.md)) {
             PickerField(
-                label = stringResource(R.string.training_date),
-                value = state.date.shortLabelWithYear(),
+                label = stringResource(if (state.repeats) R.string.training_date_from else R.string.training_date),
+                value = state.validFrom.shortLabelWithYear(),
                 icon = painterResource(R.drawable.ic_training_date),
                 onClick = { picker = "date" },
                 modifier = Modifier.weight(1f),
@@ -319,34 +320,13 @@ private fun ScheduleCard(state: NewTrainingState, modifier: Modifier = Modifier)
         }
     }
     when (picker) {
-        "date" -> SkDatePickerDialog(state.date, onDismiss = { picker = null }) {
-            state.date = it
+        "date" -> SkDatePickerDialog(state.validFrom, onDismiss = { picker = null }) {
+            state.validFrom = it
             picker = null
         }
         "time" -> SkTimePickerDialog(state.start, onDismiss = { picker = null }) {
             state.start = it
             picker = null
-        }
-    }
-}
-
-@Composable
-private fun PickerField(label: String, value: String, icon: Painter, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(SportKidTheme.spacing.xs)) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = colors.secondary)
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.small)
-                .background(colors.surfaceContainerLow)
-                .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
-                .padding(horizontal = SportKidTheme.spacing.md, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(icon, contentDescription = null, tint = colors.primary)
-            Spacer(Modifier.width(SportKidTheme.spacing.sm))
-            Text(value, style = MaterialTheme.typography.bodyMedium, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -539,8 +519,6 @@ private fun SaveBar(enabled: Boolean, onSave: () -> Unit) {
     }
 }
 
-
-
 /** Estado exacto del diseño de Figma (Mateo, Taekwondo, 1.5 h, Doyang Central, $250). */
 @SkPreviews
 @Composable
@@ -552,7 +530,7 @@ private fun NewTrainingFigmaPreview() = SportKidTheme {
             TrainingDraft(
                 athleteId = AgendaSamples.MATEO,
                 sport = Sport.TAEKWONDO,
-                date = LocalDate.of(2025, 11, 15),
+                validFrom = LocalDate.of(2025, 11, 15),
                 start = LocalTime.of(10, 0),
                 durationMinutes = 90,
                 place = "Doyang Central Polideportivo Norte",

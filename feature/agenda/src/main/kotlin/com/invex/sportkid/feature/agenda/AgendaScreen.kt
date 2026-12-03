@@ -63,6 +63,9 @@ private val FabClearance = 96.dp
  * P06. Agenda: control "Mes / Lista", filtros por hijo y deporte, calendario mensual (O9), los
  * compromisos del día elegido (O5) y el FAB "Nuevo evento".
  *
+ * Tocar una sesión de entrenamiento abre sus acciones (asistió, faltó, cancelar, mover); los
+ * cambios viven en [AgendaState.overrides] y se avisan por [onOccurrenceChange].
+ *
  * Es el contenido de la plantilla T1: la top bar (O1) y la bottom nav (O3) las pone `app`.
  */
 @Composable
@@ -72,16 +75,20 @@ fun AgendaScreen(
     today: LocalDate = LocalDate.now(),
     state: AgendaState = rememberAgendaState(today),
     athletes: List<AgendaAthlete> = AgendaSamples.athletes,
-    events: List<AgendaEvent> = remember(today) { AgendaSamples.events(YearMonth.from(today)) },
+    events: List<AgendaEvent> = remember(today) { AgendaSamples.events(YearMonth.from(today), today) },
     onEventClick: (AgendaEvent) -> Unit = {},
     onSettlePayment: (AgendaEvent) -> Unit = {},
+    onOccurrenceChange: (eventId: String, change: OccurrenceOverride) -> Unit = { _, _ -> },
 ) {
     val athletesById = remember(athletes) { athletes.associateBy(AgendaAthlete::id) }
-    val visible = events.filter(state::matches)
+    val resolved = events.map(state::resolve)
+    val visible = resolved.filter(state::matches)
     val byDate = visible.groupBy(AgendaEvent::date)
     val listState = rememberLazyListState()
     val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    var actionsId by rememberSaveable { mutableStateOf<String?>(null) }
+    val openEvent: (AgendaEvent) -> Unit = { if (it.training) actionsId = it.id else onEventClick(it) }
     val special = MaterialTheme.colorScheme.tertiary
     val athleteColors = athletes.associate { it.id to it.color() }
 
@@ -133,7 +140,7 @@ fun AgendaScreen(
                         date = state.selectedDate,
                         events = byDate[state.selectedDate].orEmpty(),
                         athletesById = athletesById,
-                        onEventClick = onEventClick,
+                        onEventClick = openEvent,
                         onSettlePayment = onSettlePayment,
                         emptyText = R.string.agenda_day_empty,
                     )
@@ -145,7 +152,7 @@ fun AgendaScreen(
                         item(key = "empty") { EmptyText(R.string.agenda_month_empty) }
                     }
                     days.forEach { (date, dayEvents) ->
-                        dayItems(date, dayEvents, athletesById, onEventClick, onSettlePayment, showTip = false)
+                        dayItems(date, dayEvents, athletesById, openEvent, onSettlePayment, showTip = false)
                     }
                 }
             }
@@ -157,6 +164,16 @@ fun AgendaScreen(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(SportKidTheme.spacing.lg),
+        )
+    }
+
+    resolved.firstOrNull { it.id == actionsId }?.let { event ->
+        OccurrenceActionsHost(
+            event = event,
+            today = today,
+            onMark = { onOccurrenceChange(event.id, state.mark(event, it)) },
+            onMove = { date, start -> onOccurrenceChange(event.id, state.move(event, date, start)) },
+            onDismiss = { actionsId = null },
         )
     }
 
@@ -201,6 +218,7 @@ private fun LazyListScope.dayItems(
             paymentStatus = event.payment,
             onClick = { onEventClick(event) },
             onSettlePayment = { onSettlePayment(event) },
+            occurrenceStatus = event.status.takeIf { event.training },
             modifier = Modifier.padding(start = SportKidTheme.spacing.lg, end = SportKidTheme.spacing.lg, top = 14.dp),
         )
     }

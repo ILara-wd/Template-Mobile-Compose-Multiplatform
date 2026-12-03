@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.invex.sportkid.core.designsystem.theme.SportKidTheme
+import com.invex.sportkid.core.model.OccurrenceStatus
 import com.invex.sportkid.core.model.PaymentStatus
 import com.invex.sportkid.core.model.Sport
 import com.invex.sportkid.core.ui.timeRangeLabel
@@ -30,6 +31,7 @@ data class AgendaAthlete(
 /**
  * Evento del calendario. [special] marca torneos, carreras y exámenes que se pintan con el punto
  * de "Torneo / Especial". [tip] es el recordatorio que se muestra al elegir ese día.
+ * [training] marca las sesiones de entrenamiento, que llevan [status] (pase de lista).
  */
 @Immutable
 data class AgendaEvent(
@@ -47,7 +49,21 @@ data class AgendaEvent(
     val payment: PaymentStatus? = null,
     val special: Boolean = false,
     val tip: String? = null,
+    val training: Boolean = false,
+    val status: OccurrenceStatus = OccurrenceStatus.SCHEDULED,
 )
+
+/** Cambios del usuario sobre una sesión: estado y, si se movió, su nueva fecha y hora (agenda-api.md §3). */
+@Immutable
+data class OccurrenceOverride(
+    val status: OccurrenceStatus = OccurrenceStatus.SCHEDULED,
+    val date: LocalDate? = null,
+    val start: LocalTime? = null,
+)
+
+/** La sesión ya llegó (fecha efectiva ≤ [today]) y no está cancelada: se puede pasar lista. */
+fun AgendaEvent.canMarkAttendance(today: LocalDate): Boolean =
+    training && status != OccurrenceStatus.CANCELLED && !date.isAfter(today)
 
 /** Color del hijo según su índice en la paleta fija. */
 @Composable
@@ -85,20 +101,27 @@ object AgendaSamples {
     /** Día con el examen y la clase de natación del diseño. */
     const val FEATURED_DAY = 14
 
-    fun events(month: YearMonth): List<AgendaEvent> {
+    /** Las clases anteriores a [today] llegan con asistencia marcada; la del día 20 está cancelada. */
+    fun events(month: YearMonth, today: LocalDate = month.atDay(FEATURED_DAY)): List<AgendaEvent> {
         fun day(d: Int) = month.atDay(d.coerceAtMost(month.lengthOfMonth()))
-        fun tkd(d: Int) = AgendaEvent(
+        fun past(d: Int, status: OccurrenceStatus) = if (day(d).isBefore(today)) status else OccurrenceStatus.SCHEDULED
+        fun tkd(d: Int, status: OccurrenceStatus = OccurrenceStatus.SCHEDULED) = AgendaEvent(
             id = "tkd-$d", date = day(d), sport = Sport.TAEKWONDO, athleteId = MATEO,
             title = "Clase de Poomsae y Combate", start = LocalTime.of(17, 30), end = LocalTime.of(19, 0),
             subtitle = "Taekwondo Infantil · Profesor Kim", place = "Doyang Central Coyoacán",
+            training = true, status = status,
         )
-        fun swim(d: Int) = AgendaEvent(
+        fun swim(d: Int, status: OccurrenceStatus = OccurrenceStatus.SCHEDULED) = AgendaEvent(
             id = "swim-$d", date = day(d), sport = Sport.SWIMMING, athleteId = SOFIA,
             title = "Entrenamiento de técnica", start = LocalTime.of(16, 0), end = LocalTime.of(17, 0),
             subtitle = "Categoría Infantil B", place = "Club Acuático Olímpico Los Pinos",
+            training = true, status = status,
         )
         return listOf(
-            tkd(1), swim(4), tkd(6), swim(8), tkd(8), swim(11), tkd(13),
+            tkd(1, past(1, OccurrenceStatus.ATTENDED)), swim(4, past(4, OccurrenceStatus.ATTENDED)),
+            tkd(6, past(6, OccurrenceStatus.MISSED)), swim(8, past(8, OccurrenceStatus.ATTENDED)),
+            tkd(8, past(8, OccurrenceStatus.ATTENDED)), swim(11, past(11, OccurrenceStatus.MISSED)),
+            tkd(13, past(13, OccurrenceStatus.ATTENDED)),
             AgendaEvent(
                 id = "exam", date = day(FEATURED_DAY), sport = Sport.TAEKWONDO, athleteId = MATEO,
                 title = "Examen de cinta verde", start = LocalTime.of(9, 0), end = LocalTime.of(11, 30),
@@ -111,6 +134,7 @@ object AgendaSamples {
                 title = "Entrenamiento libre pre-competencia", start = LocalTime.of(16, 0), end = LocalTime.of(17, 30),
                 subtitle = "Categoría Infantil B · Carril 4", place = "Club Acuático Olímpico Los Pinos",
                 costLabel = "Uso de alberca olímpica", costPesos = 200, payment = PaymentStatus.PAID,
+                training = true,
             ),
             AgendaEvent(
                 id = "swim-meet", date = day(18), sport = Sport.SWIMMING, athleteId = SOFIA,
@@ -118,7 +142,7 @@ object AgendaSamples {
                 place = "Alberca Olímpica", costLabel = "Inscripción", costPesos = 350,
                 payment = PaymentStatus.PENDING, special = true,
             ),
-            tkd(20),
+            tkd(20, OccurrenceStatus.CANCELLED),
             AgendaEvent(
                 id = "race", date = day(22), sport = Sport.ATHLETICS, athleteId = MATEO,
                 title = "Carrera 5K infantil", start = LocalTime.of(7, 30), end = LocalTime.of(9, 0),
