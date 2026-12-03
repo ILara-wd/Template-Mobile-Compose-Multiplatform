@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.invex.sportkid.core.designsystem.theme.SportKidTheme
 import com.invex.sportkid.core.model.MedalResult
+import com.invex.sportkid.core.model.CompetitionBranch
 import com.invex.sportkid.core.model.PaymentStatus
 import com.invex.sportkid.core.model.Sport
 import com.invex.sportkid.core.model.SwimStyle
@@ -31,6 +32,7 @@ data class SwimAthlete(
     val club: String,
     val category: String,
     @DrawableRes val photoRes: Int? = null,
+    val branch: CompetitionBranch? = null,
 )
 
 /** Estado de un estilo; [since] es la fecha de acreditación y [note] el detalle si aún no se domina. */
@@ -145,6 +147,7 @@ object SwimSamples {
         sports = listOf(Sport.TAEKWONDO, Sport.SWIMMING),
         club = "Club Acuático Olímpico",
         category = "Infantil A",
+        branch = CompetitionBranch.MALE,
     )
 
     val styles = listOf(

@@ -334,10 +334,6 @@ sin cambios el 2026-12-02.
 
 ## 10. Pendiente
 
-- P07 no tiene selector de días ni de vigencia: hoy solo puede crear sesiones únicas (D-14). Falta el diseño de
-  "Repetir cada…" y del diálogo "Solo esta / Esta y las siguientes / Todas".
-- La Agenda no tiene acción para pasar lista ni para cancelar o mover una sesión.
-- Atletismo: formato de tiempos con centésimas por debajo de un minuto ("13.45") en README §7.
 - Fotos de carreras y medallas (`MedalPhoto`, `Race.photoRes`): fase 5 (`media-api.md`).
 - Peleas ganadas por torneo: hoy `fightsWon`/`fightsTotal` son totales manuales en `AthleteSport` (D-3); decidir
   si cada torneo registra sus combates.

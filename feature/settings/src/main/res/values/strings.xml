@@ -77,6 +77,8 @@
     <string name="settings_lead_two_days">2 días antes del evento (09:00 hrs)</string>
     <string name="settings_qr_expiry">Vencimiento de pases QR</string>
     <string name="settings_qr_expiry_detail">Acceso de abuelos y tutores de apoyo</string>
+    <string name="settings_activity_alerts">Actividad de los tutores</string>
+    <string name="settings_activity_alerts_detail">Eventos, medallas y pagos que registra el otro tutor</string>
 
     <string name="settings_cloud">Nube familiar</string>
     <string name="settings_cloud_up_to_date">Al día</string>

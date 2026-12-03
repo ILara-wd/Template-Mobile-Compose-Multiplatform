@@ -53,6 +53,7 @@ internal fun AthleteProfile.toSwimAthlete(): SwimAthlete? = takeIf { Sport.SWIMM
         club = SwimSamples.mateo.club,
         category = SwimSamples.mateo.category,
         photoRes = avatarRes,
+        branch = branch,
     )
 }
 
@@ -74,6 +75,7 @@ internal fun AthleteProfile.toAthleticsAthlete(): AthleticsAthlete? = takeIf { S
         club = AthleticsSamples.sofia.club,
         category = AthleticsSamples.sofia.category,
         photoRes = avatarRes,
+        branch = branch,
     )
 }
 

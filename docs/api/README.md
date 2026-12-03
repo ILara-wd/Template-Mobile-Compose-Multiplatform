@@ -150,12 +150,12 @@ Lo que hay que ajustar en los modelos cuando llegue la capa de datos (TD-SK-002)
 | P04 Alta / edición | Rama de competencia (Femenil / Varonil, opcional) si practica natación o atletismo (`CompetitionBranch` en `core:model`) | D-8 | ✅ 2026-12-02 |
 | P18 Unirse con QR | Quitar "¿Problemas al escanear? Solicita una invitación por correo" | D-11 | ✅ 2026-12-02 |
 | P19 Miembros | "Transferir propiedad" con confirmación (`onTransferOwnership`); sin "Planes familiares"; el "de 5" sale de `maxMembers` (= `memberLimit`) | D-10, D-12 | ✅ 2026-12-02 |
-| Pestañas de natación y atletismo | Mostrar y editar la rama junto a la categoría | D-8 | Pendiente |
+| Pestañas de natación y atletismo | Mostrar la rama junto a la categoría ("Cat. Infantil A · Varonil"); se edita en P04 cuando tenga modo edición | D-8 | ✅ 2026-12-03 |
 | P17, P18, P19 | Deshabilitar invitar, unirse y cambiar miembros sin conexión, con su aviso | [athletes-api.md](athletes-api.md) §1 | Pendiente (requiere detectar la conexión) |
-| P07 Entrenamiento | Selector de días y vigencia; diálogo "Solo esta / Esta y las siguientes / Todas" al editar | [agenda-api.md](agenda-api.md) §10 | Pendiente |
-| P06 Agenda | Pasar lista (asistió / faltó) y cancelar o mover una sesión | [agenda-api.md](agenda-api.md) §10 | Pendiente |
-| P14, P15 Atletismo | Mostrar centésimas por debajo de un minuto ("13.45"); falta definir el formato en README §7 | D-18 | Pendiente |
-| P16 Gastos | Agrupar por `groupId` en una fila; "Registrar gasto" con reparto entre hijos; categorías nuevas; fecha y método al pagar; quitar un mes de una mensualidad | D-24, D-26, D-27, D-29 | Pendiente |
+| P07 Entrenamiento | Selector de días y vigencia; diálogo "Solo esta / Esta y las siguientes / Todas" al editar | [agenda-api.md](agenda-api.md) §10 | ✅ 2026-12-03 |
+| P06 Agenda | Pasar lista (asistió / faltó) y cancelar o mover una sesión | [agenda-api.md](agenda-api.md) §10 | ✅ 2026-12-03 |
+| P14, P15 Atletismo | `RaceTime` en centésimas; "13.45 s" por debajo de un minuto (README §7); P15 captura `mm:ss.cc` en pruebas de menos de 1000 m | D-18 | ✅ 2026-12-03 |
+| P16 Gastos | Agrupar por `groupId` en una fila; "Registrar gasto" con reparto entre hijos; categorías nuevas; fecha y método al pagar; quitar un mes de una mensualidad | D-24, D-26, D-27, D-29 | ✅ 2026-12-03 |
 | P04, P15 (y P11, P13) | Photo Picker y cámara reales: copia local y subida en cola (`PUT /media` → bytes → `complete`) | D-31, D-33 | Pendiente |
-| P20 Ajustes | Interruptor "Actividad de los tutores" (`activityAlerts`) en notificaciones | D-37 | Pendiente |
+| P20 Ajustes | Interruptor "Actividad de los tutores" (`activityAlerts`) en notificaciones | D-37 | ✅ 2026-12-03 |
 | App | Notificaciones locales de recordatorios y QR por vencer; canales `reminders`, `activity`, `payments` | D-35, D-36 | Pendiente |

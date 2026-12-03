@@ -7,12 +7,14 @@
     <string name="ath_type_flat_long">Carrera lisa</string>
     <string name="ath_type_hurdles_long">Con obstáculos</string>
     <string name="ath_minutes">min</string>
+    <string name="ath_seconds">s</string>
     <string name="ath_amount">$%1$s MXN</string>
     <string name="ath_save">Guardar</string>
 
     <!-- P14 Atletismo -->
     <string name="ath_screen_title">Atletismo</string>
     <string name="ath_category">Cat. %1$s</string>
+    <string name="ath_category_branch">Cat. %1$s · %2$s</string>
     <string name="ath_medals_summary">%1$s · %2$s</string>
     <plurals name="ath_golds">
         <item quantity="one">%d oro</item>
@@ -65,6 +67,7 @@
     <string name="race_modality">Modalidad</string>
     <string name="race_official_time">Tiempo oficial cronometrado</string>
     <string name="race_time_format">hh:mm:ss</string>
+    <string name="race_time_format_centis">mm:ss.cc</string>
     <string name="race_new_record">¡Nuevo récord personal en %1$s de %2$s! (-%3$s)</string>
     <string name="race_result">Posición o resultado</string>
     <string name="race_place">%1$d° lugar</string>

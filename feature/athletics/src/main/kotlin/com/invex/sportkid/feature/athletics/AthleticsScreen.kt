@@ -112,7 +112,8 @@ fun AthleticsScreen(
                         onSelectSport = onSelectSport,
                     ) {
                         SkPill(
-                            stringResource(R.string.ath_category, athlete.category),
+                            athlete.branch?.let { stringResource(R.string.ath_category_branch, athlete.category, stringResource(it.labelRes)) }
+                                ?: stringResource(R.string.ath_category, athlete.category),
                             icon = painterResource(R.drawable.ic_ath_category),
                         )
                         SkPill(
@@ -202,7 +203,7 @@ private fun BestMarkCard(mark: BestMark) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(mark.time.short(), style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold), color = colors.tertiary)
                     Spacer(Modifier.width(SportKidTheme.spacing.xs))
-                    Text(stringResource(R.string.ath_minutes), modifier = Modifier.padding(bottom = 4.dp), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    Text(stringResource(if (mark.time.isUnderMinute) R.string.ath_seconds else R.string.ath_minutes), modifier = Modifier.padding(bottom = 4.dp), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(mark.date.shortLabelWithYear(), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)

@@ -38,6 +38,8 @@
      "captura": {"extras": {"sk_screen": "RaceForm", "sk_athlete": "sofia"}, "scrolls": 2}},
     {"id": "P16", "nombre": "Gastos", "composable": "ExpensesScreen", "figma": "131:2600",
      "captura": {"extras": {"sk_screen": "Main", "sk_tab": "Expenses"}, "scrolls": 3}},
+    {"id": "P16b", "nombre": "Registrar gasto", "composable": "ExpenseFormScreen", "figma": "",
+     "captura": {"extras": {"sk_screen": "ExpenseForm"}, "scrolls": 1}},
     {"id": "P17", "nombre": "Compartir QR", "composable": "ShareQrScreen", "figma": "131:1957",
      "captura": {"extras": {"sk_screen": "ShareQr", "sk_athlete": "mateo"}, "scrolls": 1}},
     {"id": "P18", "nombre": "Escanear o ingresar código", "composable": "JoinCodeScreen", "figma": "131:2317",

@@ -25,6 +25,7 @@
     <!-- P12 Natación -->
     <string name="swim_screen_title">Natación</string>
     <string name="swim_category">Cat. %1$s</string>
+    <string name="swim_category_branch">Cat. %1$s · %2$s</string>
     <string name="swim_styles_summary">%1$d / %2$d estilos dominados</string>
     <string name="swim_new_meet">Registrar nueva competencia</string>
     <string name="swim_progress_overline">Progreso técnico</string>

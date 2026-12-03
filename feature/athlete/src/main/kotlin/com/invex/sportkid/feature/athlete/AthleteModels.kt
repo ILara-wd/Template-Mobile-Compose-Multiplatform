@@ -7,6 +7,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import com.invex.sportkid.core.designsystem.theme.SportKidTheme
 import com.invex.sportkid.core.model.Belt
+import com.invex.sportkid.core.model.CompetitionBranch
 import com.invex.sportkid.core.model.FamilyRole
 import com.invex.sportkid.core.model.PaymentStatus
 import com.invex.sportkid.core.model.Sport
@@ -90,6 +91,7 @@ data class AthleteProfile(
     val tkd: TkdProfile? = null,
     val swim: SwimProgress? = null,
     val nextCommitment: NextCommitment? = null,
+    val branch: CompetitionBranch? = null,
 ) {
     val fullName: String get() = "$firstName $lastName"
 }
@@ -120,6 +122,7 @@ object AthleteSamples {
                 medals = Medals(gold = 3, silver = 1),
                 tutors = 2,
                 avatarRes = R.drawable.img_sample_mateo,
+                branch = CompetitionBranch.MALE,
                 photoRes = R.drawable.img_sample_mateo_profile,
                 tkd = TkdProfile(
                     belt = Belt.GREEN,
@@ -165,6 +168,7 @@ object AthleteSamples {
                 medals = Medals(gold = 2),
                 tutors = 2,
                 avatarRes = R.drawable.img_sample_sofia,
+                branch = CompetitionBranch.FEMALE,
                 highlight = "Debutante del mes",
                 swim = SwimProgress(mastered = listOf("Crol", "Dorso", "Pecho", "Mariposa"), inProgress = "Combinado"),
                 nextCommitment = NextCommitment(

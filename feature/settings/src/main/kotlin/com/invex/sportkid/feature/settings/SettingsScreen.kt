@@ -1,7 +1,6 @@
 package com.invex.sportkid.feature.settings
 
 import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -25,15 +24,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -55,7 +51,6 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.invex.sportkid.core.designsystem.component.SettingsRow
@@ -93,14 +88,6 @@ data class SettingsAccount(
     val tutors: List<String>,
     @DrawableRes val photoRes: Int? = null,
 )
-
-/** Anticipación de los recordatorios de eventos (M12). */
-enum class ReminderLead(@StringRes val labelRes: Int) {
-    NONE(R.string.settings_lead_none),
-    ONE_HOUR(R.string.settings_lead_hour),
-    ONE_DAY(R.string.settings_lead_day),
-    TWO_DAYS(R.string.settings_lead_two_days),
-}
 
 /** Datos de demostración (Figma "SportKid - Ajustes"). TODO: cuenta y preferencias reales. */
 object SettingsSamples {
@@ -144,6 +131,7 @@ fun SettingsScreen(
     var reminders by rememberSaveable { mutableStateOf(true) }
     var lead by rememberSaveable { mutableStateOf(ReminderLead.TWO_DAYS) }
     var qrExpiry by rememberSaveable { mutableStateOf(true) }
+    var activityAlerts by rememberSaveable { mutableStateOf(true) }
     var pickingLead by rememberSaveable { mutableStateOf(false) }
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
@@ -254,6 +242,13 @@ fun SettingsScreen(
                     subtitle = stringResource(R.string.settings_qr_expiry_detail),
                     checked = qrExpiry,
                     onCheckedChange = { qrExpiry = it },
+                )
+                SettingsRow(
+                    title = stringResource(R.string.settings_activity_alerts),
+                    icon = painterResource(R.drawable.ic_settings_group),
+                    subtitle = stringResource(R.string.settings_activity_alerts_detail),
+                    checked = activityAlerts,
+                    onCheckedChange = { activityAlerts = it },
                 )
             }
 
@@ -498,33 +493,6 @@ private fun spinAngle(): Float {
     val transition = rememberInfiniteTransition(label = "cloudSync")
     val angle by transition.animateFloat(0f, 360f, infiniteRepeatable(tween(1_200, easing = LinearEasing), RepeatMode.Restart), label = "cloudSyncAngle")
     return angle
-}
-
-/** Diálogo para elegir con cuánta anticipación llegan los recordatorios. */
-@Composable
-private fun LeadDialog(selected: ReminderLead, onSelect: (ReminderLead) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_lead)) },
-        text = {
-            Column(Modifier.selectableGroup()) {
-                ReminderLead.entries.forEach { option ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .selectable(selected = option == selected, role = Role.RadioButton, onClick = { onSelect(option) })
-                            .padding(vertical = SportKidTheme.spacing.sm),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected = option == selected, onClick = null)
-                        Spacer(Modifier.width(SportKidTheme.spacing.sm))
-                        Text(stringResource(option.labelRes), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) } },
-    )
 }
 
 @SkPreviews

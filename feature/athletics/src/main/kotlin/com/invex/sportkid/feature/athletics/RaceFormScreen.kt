@@ -55,6 +55,7 @@ import com.invex.sportkid.core.designsystem.component.SkChip
 import com.invex.sportkid.core.designsystem.component.SkDetailTopBar
 import com.invex.sportkid.core.designsystem.component.SkFieldLabel
 import com.invex.sportkid.core.designsystem.component.SkDurationMaskTransformation
+import com.invex.sportkid.core.designsystem.component.SkTimeMaskTransformation
 import com.invex.sportkid.core.designsystem.component.SkNavigationIcon
 import com.invex.sportkid.core.designsystem.component.SkPill
 import com.invex.sportkid.core.designsystem.component.SkSegmentedControl
@@ -77,6 +78,7 @@ import com.invex.sportkid.core.ui.iconRes
 import com.invex.sportkid.core.ui.labelRes
 import java.time.LocalDate
 import java.time.LocalTime
+import java.util.Locale
 import com.invex.sportkid.core.ui.R as UiR
 
 /** Datos capturados en P15 al guardar. [distance] en metros; [result] `PENDING` = por definir. */
@@ -93,7 +95,7 @@ data class RaceDraft(
     val timeDigits: String,
     val result: MedalResult?,
 ) {
-    val raceTime: RaceTime? get() = RaceTime.fromDigits(timeDigits)
+    val raceTime: RaceTime? get() = RaceTime.fromDigits(timeDigits, RaceTime.usesCentis(distance))
 }
 
 /** Estado de P15. Sobrevive a rotación y muerte de proceso. */
@@ -114,7 +116,8 @@ class RaceFormState(initial: RaceDraft) {
     var result by mutableStateOf(initial.result)
 
     val meters: Int? get() = distance ?: customDistance.toIntOrNull()?.takeIf { it > 0 }
-    val canSave: Boolean get() = name.isNotBlank() && venue.isNotBlank() && meters != null && RaceTime.fromDigits(timeDigits) != null
+    val raceTime: RaceTime? get() = RaceTime.fromDigits(timeDigits, RaceTime.usesCentis(meters))
+    val canSave: Boolean get() = name.isNotBlank() && venue.isNotBlank() && meters != null && raceTime != null
 
     fun toDraft() = RaceDraft(name.trim(), venue.trim(), date, time, fee.toIntOrNull(), paid, meters, type, timeDigits, result)
 
@@ -372,18 +375,19 @@ private fun DetailsSection(state: RaceFormState, firstName: String, previousBest
 @Composable
 private fun TimeField(state: RaceFormState, firstName: String, previousBest: (Int, RaceType) -> RaceTime?) {
     val colors = MaterialTheme.colorScheme
-    val time = RaceTime.fromDigits(state.timeDigits)
     val meters = state.meters
+    val centis = RaceTime.usesCentis(meters)
+    val time = state.raceTime
     val best = meters?.let { previousBest(it, state.type) }
-    val gain = if (time != null && best != null && time < best) best.seconds - time.seconds else null
+    val gain = if (time != null && best != null && time < best) best.centis - time.centis else null
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         SkTextField(
             value = state.timeDigits,
             onValueChange = { state.timeDigits = it.filter(Char::isDigit).take(6) },
             label = stringResource(R.string.race_official_time),
-            placeholder = stringResource(R.string.race_time_format),
+            placeholder = stringResource(if (centis) R.string.race_time_format_centis else R.string.race_time_format),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-            visualTransformation = SkDurationMaskTransformation,
+            visualTransformation = if (centis) SkTimeMaskTransformation else SkDurationMaskTransformation,
             textStyle = MaterialTheme.typography.metric,
             leading = { Icon(painterResource(R.drawable.ic_ath_timer), contentDescription = null, tint = colors.tertiary) },
         )
@@ -399,8 +403,15 @@ private fun TimeField(state: RaceFormState, firstName: String, previousBest: (In
     }
 }
 
-/** "48 s" o "1:05 min". */
-private fun gainLabel(seconds: Int): String = if (seconds < 60) "$seconds s" else "%d:%02d min".format(seconds / 60, seconds % 60)
+/** "0.48 s", "48 s" o "1:05 min". */
+private fun gainLabel(centis: Int): String {
+    val seconds = centis / 100
+    return when {
+        seconds >= 60 -> "%d:%02d min".format(Locale.ROOT, seconds / 60, seconds % 60)
+        centis % 100 != 0 -> "%d.%02d s".format(Locale.ROOT, seconds, centis % 100)
+        else -> "$seconds s"
+    }
+}
 
 /** Posición: podio en 3 columnas; "Finalista" y "Por definir" debajo. */
 @Composable

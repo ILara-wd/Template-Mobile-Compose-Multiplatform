@@ -56,6 +56,7 @@ import com.invex.sportkid.core.ui.PaymentStatusChip
 import com.invex.sportkid.core.ui.ageOn
 import com.invex.sportkid.core.ui.colors
 import com.invex.sportkid.core.ui.fullLabel
+import com.invex.sportkid.core.ui.labelRes
 import com.invex.sportkid.core.ui.shortLabelWithYear
 import java.time.LocalDate
 import com.invex.sportkid.core.designsystem.R as DsR
@@ -102,7 +103,10 @@ fun SwimmingScreen(
                     sports = athlete.sports,
                     onSelectSport = onSelectSport,
                 ) {
-                    SkPill(stringResource(R.string.swim_category, athlete.category))
+                    SkPill(
+                        athlete.branch?.let { stringResource(R.string.swim_category_branch, athlete.category, stringResource(it.labelRes)) }
+                            ?: stringResource(R.string.swim_category, athlete.category),
+                    )
                     SkPill(
                         stringResource(R.string.swim_styles_summary, mastered, styles.size),
                         containerColor = colors.surfaceContainer,

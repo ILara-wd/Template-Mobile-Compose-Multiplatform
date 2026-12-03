@@ -1,0 +1,1 @@
+Las pestañas de natación y atletismo muestran la rama (Femenil o Varonil), los tiempos de atletismo de menos de un minuto se registran y muestran con centésimas, y Ajustes agrega el aviso "Actividad de los tutores".
