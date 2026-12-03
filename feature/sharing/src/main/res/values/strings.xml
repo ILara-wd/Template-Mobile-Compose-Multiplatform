@@ -46,8 +46,6 @@
     <string name="join_where_title">¿Dónde encuentro este código?</string>
     <string name="join_where_body">Pídele al tutor principal que abra el perfil del deportista en su app y presione el botón %1$s en la esquina superior.</string>
     <string name="join_where_button">Compartir (QR)</string>
-    <string name="join_trouble_title">¿Problemas al escanear?</string>
-    <string name="join_trouble_body">Solicita una invitación por correo</string>
 
     <!-- P18 Vista previa y sincronización -->
     <string name="preview_title">Vista previa y sincronización</string>

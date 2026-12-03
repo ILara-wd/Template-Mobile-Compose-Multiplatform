@@ -67,6 +67,10 @@
     <string name="family_role_editor">Editor</string>
     <string name="family_role_viewer">Lector / Entrenador</string>
 
+    <!-- Rama de competencia (natación y atletismo) -->
+    <string name="competition_branch_female">Femenil</string>
+    <string name="competition_branch_male">Varonil</string>
+
     <!-- Formularios de evento -->
     <string name="form_paid">Pagado</string>
     <string name="form_pending">Pendiente</string>

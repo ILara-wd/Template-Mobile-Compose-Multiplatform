@@ -7,6 +7,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import com.invex.sportkid.core.designsystem.theme.SportKidTheme
 import com.invex.sportkid.core.model.Belt
+import com.invex.sportkid.core.model.FamilyRole
 import com.invex.sportkid.core.model.PaymentStatus
 import com.invex.sportkid.core.model.Sport
 import java.time.LocalDate
@@ -176,4 +177,28 @@ object AthleteSamples {
             ),
         )
     }
+}
+
+/** Miembro del círculo familiar de un deportista. [linkedOn] = fecha en que aceptó la invitación. */
+@Immutable
+data class FamilyMember(
+    val id: String,
+    val name: String,
+    val email: String,
+    val role: FamilyRole,
+    @DrawableRes val photoRes: Int? = null,
+    val linkedOn: LocalDate? = null,
+    val isCurrentUser: Boolean = false,
+)
+
+/** Datos de demostración (Figma "SportKid - Miembros y accesos"). TODO: repositorio de miembros. */
+object MemberSamples {
+    /** Tutores por expediente en el plan familiar. */
+    const val MAX_MEMBERS = 5
+
+    fun members(): List<FamilyMember> = listOf(
+        FamilyMember("mariana", "Mariana Gómez", "mariana.gomez@gmail.com", FamilyRole.OWNER, R.drawable.img_sample_member_mariana, isCurrentUser = true),
+        FamilyMember("carlos", "Carlos Mendoza", "carlos.mendoza@outlook.com", FamilyRole.EDITOR, R.drawable.img_sample_member_carlos, LocalDate.of(2024, 10, 12)),
+        FamilyMember("ramon", "Prof. Ramón Soto", "ramon.soto@doyangtkd.mx", FamilyRole.VIEWER, R.drawable.img_sample_member_ramon, LocalDate.of(2025, 2, 3)),
+    )
 }

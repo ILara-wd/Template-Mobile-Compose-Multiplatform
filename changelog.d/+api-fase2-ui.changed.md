@@ -1,0 +1,1 @@
+Crear deportista pide los apellidos por separado y, si practica natación o atletismo, la rama de competencia; en Miembros la propietaria puede transferir la propiedad, y se quitaron "Planes familiares" y la invitación por correo al unirse con QR.

@@ -303,7 +303,7 @@ Las moléculas **genéricas** viven en `core:designsystem`. Las que conocen mode
 | P01 | Splash | T4 | Logo | `feature:auth` |
 | P02 | Login | T4 | Ilustración y `SkButton` "Continuar con Google" | `feature:auth` |
 | P03 | Bienvenida | T4 | 2 cards de opción: "Crear deportista" y "Tengo un código QR" | `feature:auth` |
-| P04 | Alta / edición de deportista | T3 | Avatar picker, selector de color, chips de deporte y secciones por deporte | `feature:athlete` |
+| P04 | Alta / edición de deportista | T3 | Avatar picker, nombre y apellidos, selector de color, chips de deporte, secciones por deporte y rama de competencia (natación y atletismo) | `feature:athlete` |
 | P05 | Inicio | T1 | Chips por hijo (filtran todo), banner de la semana con el próximo compromiso, O6, O7, O8 y `SkExtendedFab` "Registrar" que abre O4 (`HomeScreen`). Pestaña inicial de la app | `feature:home` |
 | P06 | Agenda | T1 | O9, O10 y filtros | `feature:agenda` |
 | P07 | Evento / entrenamiento | T3 | O11 | `feature:agenda` |
@@ -318,7 +318,7 @@ Las moléculas **genéricas** viven en `core:designsystem`. Las que conocen mode
 | P16 | Gastos | T1 | O27 (`ExpensesScreen`), pestaña Gastos de la bottom navigation | `feature:expenses` |
 | P17 | Compartir QR | T4 | Deportista en pill, O23, callout de sincronización, permisos compartidos, "Compartir enlace de invitación" y "Generar nuevo código" (`ShareQrScreen`). Se abre desde "Compartir (QR)" del perfil y desde "Invitar" en P19 | `feature:sharing` |
 | P18 | Unirse con QR | T4 | O24 y O25 (`JoinCodeScreen` → `JoinPreviewScreen`). Se abre desde "Tengo un código QR" en P03 | `feature:sharing` |
-| P19 | Miembros | T5 | O26 (`MembersScreen`). Se abre desde "Tutores (n)" del perfil | `feature:athlete` |
+| P19 | Miembros | T5 | O26 (`MembersScreen`) con "Quitar acceso" y "Transferir propiedad" para la propietaria. Se abre desde "Tutores (n)" del perfil | `feature:athlete` |
 | P20 | Ajustes | T5 | Cuenta y familia con cerrar sesión, y secciones M27: apariencia (tema y modo oscuro), Taekwondo (si algún hijo lo practica), notificaciones (anticipación en diálogo), nube familiar y acerca de (`SettingsScreen`). Se abre desde el avatar de la top bar principal | `feature:settings` |
 | P21 | Tema | T5 | O28 (`ThemeScreen`). Se abre desde "Tema y apariencia" en P20 | `feature:settings` |
 

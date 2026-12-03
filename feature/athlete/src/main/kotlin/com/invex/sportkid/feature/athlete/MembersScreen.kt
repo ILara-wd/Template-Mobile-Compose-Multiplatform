@@ -21,15 +21,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -60,7 +57,6 @@ import com.invex.sportkid.core.designsystem.component.SkIconCircle
 import com.invex.sportkid.core.designsystem.component.SkInfoCallout
 import com.invex.sportkid.core.designsystem.component.SkPill
 import com.invex.sportkid.core.designsystem.component.SkProfileButton
-import com.invex.sportkid.core.designsystem.component.SkTextButton
 import com.invex.sportkid.core.designsystem.component.SkTonalButton
 import com.invex.sportkid.core.designsystem.preview.SkPreviews
 import com.invex.sportkid.core.designsystem.theme.SkElevation
@@ -72,34 +68,11 @@ import com.invex.sportkid.core.ui.iconRes
 import com.invex.sportkid.core.ui.labelRes
 import java.time.LocalDate
 
-/** Miembro del círculo familiar de un deportista. [linkedOn] = fecha en que aceptó la invitación. */
-@Immutable
-data class FamilyMember(
-    val id: String,
-    val name: String,
-    val email: String,
-    val role: FamilyRole,
-    @DrawableRes val photoRes: Int? = null,
-    val linkedOn: LocalDate? = null,
-    val isCurrentUser: Boolean = false,
-)
-
-/** Datos de demostración (Figma "SportKid - Miembros y accesos"). TODO: repositorio de miembros. */
-object MemberSamples {
-    /** Tutores por expediente en el plan familiar. */
-    const val MAX_MEMBERS = 5
-
-    fun members(): List<FamilyMember> = listOf(
-        FamilyMember("mariana", "Mariana Gómez", "mariana.gomez@gmail.com", FamilyRole.OWNER, R.drawable.img_sample_member_mariana, isCurrentUser = true),
-        FamilyMember("carlos", "Carlos Mendoza", "carlos.mendoza@outlook.com", FamilyRole.EDITOR, R.drawable.img_sample_member_carlos, LocalDate.of(2024, 10, 12)),
-        FamilyMember("ramon", "Prof. Ramón Soto", "ramon.soto@doyangtkd.mx", FamilyRole.VIEWER, R.drawable.img_sample_member_ramon, LocalDate.of(2025, 2, 3)),
-    )
-}
-
 /**
  * P19. Miembros y accesos (plantilla T5): el deportista en contexto, qué puede hacer cada rol,
  * los miembros con su rol y estado (O26), y la invitación por enlace o QR. Solo la propietaria
- * ve "Quitar acceso", que pide confirmación.
+ * ve "Quitar acceso" y "Transferir propiedad" (D-10), que piden confirmación. [maxMembers] es
+ * `Athlete.memberLimit` del API (D-12).
  */
 @Composable
 fun MembersScreen(
@@ -112,11 +85,12 @@ fun MembersScreen(
     modifier: Modifier = Modifier,
     today: LocalDate = LocalDate.now(),
     maxMembers: Int = MemberSamples.MAX_MEMBERS,
-    onFamilyPlans: () -> Unit = {},
     onHelp: () -> Unit = {},
     onProfile: () -> Unit = {},
+    onTransferOwnership: (FamilyMember) -> Unit = {},
 ) {
-    var pendingRemoval by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingAction by rememberSaveable { mutableStateOf<MemberAction?>(null) }
+    var pendingMemberId by rememberSaveable { mutableStateOf<String?>(null) }
     val canManage = members.any { it.isCurrentUser && it.role == FamilyRole.OWNER }
     val colors = MaterialTheme.colorScheme
     Scaffold(
@@ -140,26 +114,25 @@ fun MembersScreen(
             SubHeader(onInvite, Modifier.padding(top = SportKidTheme.spacing.sm, bottom = 4.dp))
             AthleteBanner(athlete, today, Modifier.padding(vertical = SportKidTheme.spacing.sm))
             RolesCallout(Modifier.padding(vertical = 4.dp))
-            Row(Modifier.padding(top = SportKidTheme.spacing.lg, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(SportKidTheme.spacing.sm)) {
-                    Text(
-                        stringResource(R.string.members_active),
-                        modifier = Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.titleSmall,
-                        color = colors.onSurface,
-                    )
-                    Text(stringResource(R.string.members_count, members.size, maxMembers), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-                }
-                SkTextButton(
-                    stringResource(R.string.members_plans),
-                    onClick = onFamilyPlans,
-                    color = colors.primary,
-                    textStyle = MaterialTheme.typography.labelSmall,
+            Row(
+                Modifier.padding(top = SportKidTheme.spacing.lg, bottom = 4.dp),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(SportKidTheme.spacing.sm),
+            ) {
+                Text(
+                    stringResource(R.string.members_active),
+                    modifier = Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.onSurface,
                 )
+                Text(stringResource(R.string.members_count, members.size, maxMembers), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
             }
             Column(verticalArrangement = Arrangement.spacedBy(SportKidTheme.spacing.sm)) {
                 members.forEach { member ->
-                    MemberRow(member, canRemove = canManage && member.role != FamilyRole.OWNER, onRemove = { pendingRemoval = member.id })
+                    MemberRow(member, canManage = canManage && member.role != FamilyRole.OWNER) { action ->
+                        pendingAction = action
+                        pendingMemberId = member.id
+                    }
                 }
             }
             InviteCard(onShareLink = onShareLink, onShowQr = onInvite, modifier = Modifier.padding(top = SportKidTheme.spacing.xl, bottom = SportKidTheme.spacing.sm))
@@ -167,20 +140,25 @@ fun MembersScreen(
         }
     }
 
-    members.firstOrNull { it.id == pendingRemoval }?.let { member ->
-        AlertDialog(
-            onDismissRequest = { pendingRemoval = null },
-            title = { Text(stringResource(R.string.members_remove_title, member.name)) },
-            text = { Text(stringResource(R.string.members_remove_body, athlete.firstName)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    pendingRemoval = null
-                    onRemoveMember(member)
-                }) { Text(stringResource(R.string.members_remove), color = colors.error) }
+    val action = pendingAction
+    val member = members.firstOrNull { it.id == pendingMemberId }
+    if (action != null && member != null) {
+        val dismiss = {
+            pendingAction = null
+            pendingMemberId = null
+        }
+        MemberActionDialog(
+            action = action,
+            member = member,
+            athleteFirstName = athlete.firstName,
+            onConfirm = {
+                dismiss()
+                when (action) {
+                    MemberAction.Remove -> onRemoveMember(member)
+                    MemberAction.TransferOwnership -> onTransferOwnership(member)
+                }
             },
-            dismissButton = {
-                TextButton(onClick = { pendingRemoval = null }) { Text(stringResource(R.string.members_cancel)) }
-            },
+            onDismiss = dismiss,
         )
     }
 }
@@ -318,9 +296,9 @@ private fun FamilyRole.style(): RoleStyle {
     }
 }
 
-/** M25. Avatar con badge del rol, nombre, pill de rol, correo, estado y "Quitar acceso". */
+/** M25. Avatar con badge del rol, nombre, pill de rol, correo, estado y acciones de la propietaria. */
 @Composable
-private fun MemberRow(member: FamilyMember, canRemove: Boolean, onRemove: () -> Unit) {
+private fun MemberRow(member: FamilyMember, canManage: Boolean, onAction: (MemberAction) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val role = member.role.style()
     Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerLowest, shadowElevation = SkElevation.card) {
@@ -368,22 +346,7 @@ private fun MemberRow(member: FamilyMember, canRemove: Boolean, onRemove: () -> 
                 Text(member.email, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Column(Modifier.padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(SportKidTheme.spacing.sm)) {
                     MemberStatus(member)
-                    if (canRemove) {
-                        val description = stringResource(R.string.members_remove_cd, member.name)
-                        Row(
-                            Modifier
-                                .offset(x = (-10).dp)
-                                .semantics(mergeDescendants = true) { contentDescription = description },
-                        ) {
-                            SkTextButton(
-                                stringResource(R.string.members_remove),
-                                onClick = onRemove,
-                                color = colors.error,
-                                textStyle = MaterialTheme.typography.labelMedium,
-                                leadingIcon = painterResource(R.drawable.ic_members_person_remove),
-                            )
-                        }
-                    }
+                    if (canManage) MemberActions(member, onAction)
                 }
             }
         }

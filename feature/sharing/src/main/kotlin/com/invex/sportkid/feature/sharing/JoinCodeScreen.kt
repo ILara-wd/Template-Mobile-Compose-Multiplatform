@@ -104,7 +104,6 @@ fun JoinCodeScreen(
     onScan: () -> Unit = {},
     onFlashlight: () -> Unit = {},
     onGallery: () -> Unit = {},
-    onRequestEmailInvite: () -> Unit = {},
     onHelp: () -> Unit = {},
     onProfile: () -> Unit = {},
     initialCode: String = "",
@@ -146,7 +145,6 @@ fun JoinCodeScreen(
                 onValidate = { onValidate(code) },
             )
             WhereToFind(Modifier.padding(top = SportKidTheme.spacing.lg))
-            TroubleRow(onRequestEmailInvite, Modifier.padding(top = SportKidTheme.spacing.lg))
         }
     }
 }
@@ -411,34 +409,6 @@ private fun WhereToFind(modifier: Modifier = Modifier) {
             )
         },
     )
-}
-
-/** Fila "¿Problemas al escanear?" que pide una invitación por correo. */
-@Composable
-private fun TroubleRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = colors.secondaryContainer.copy(alpha = 0.5f),
-    ) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            SkIconCircle(
-                icon = painterResource(R.drawable.ic_join_support),
-                contentDescription = null,
-                size = 32.dp,
-                containerColor = colors.secondaryContainer,
-                iconTint = colors.secondary,
-            )
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.join_trouble_title), style = MaterialTheme.typography.labelMedium, color = colors.onSurface)
-                Text(stringResource(R.string.join_trouble_body), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-            }
-            Icon(painterResource(DsR.drawable.sk_ic_chevron_right), contentDescription = null, tint = colors.onSurfaceVariant)
-        }
-    }
 }
 
 @SkPreviews

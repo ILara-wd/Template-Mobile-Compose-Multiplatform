@@ -18,16 +18,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -62,13 +57,7 @@ import com.invex.sportkid.core.designsystem.theme.SkElevation
 import com.invex.sportkid.core.designsystem.theme.SportKidTheme
 import com.invex.sportkid.core.model.Belt
 import com.invex.sportkid.core.model.Sport
-import com.invex.sportkid.core.ui.BeltSelectField
-import com.invex.sportkid.core.ui.SportSectionCard
 import com.invex.sportkid.core.ui.SportToggleCard
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 
 /**
  * P04. Alta de deportista.
@@ -128,11 +117,18 @@ fun CreateAthleteScreen(
 
             Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
                 SkTextField(
-                    value = state.name,
-                    onValueChange = { state.name = it },
+                    value = state.firstName,
+                    onValueChange = { state.firstName = it },
                     label = stringResource(R.string.athlete_name_label),
                     labelIcon = painterResource(R.drawable.ic_athlete_name),
                     placeholder = stringResource(R.string.athlete_name_placeholder),
+                )
+                SkTextField(
+                    value = state.lastName,
+                    onValueChange = { state.lastName = it },
+                    label = stringResource(R.string.athlete_last_name_label),
+                    placeholder = stringResource(R.string.athlete_last_name_placeholder),
+                    helperText = stringResource(R.string.athlete_last_name_helper),
                 )
                 SkSelectField(
                     value = state.birthDateMillis?.let(::formatBirthDate).orEmpty(),
@@ -155,33 +151,7 @@ fun CreateAthleteScreen(
 
             SportsSelector(selected = state.sports, onToggle = state::toggleSport)
 
-            if (Sport.TAEKWONDO in state.sports) {
-                SportSectionCard(Sport.TAEKWONDO, stringResource(R.string.athlete_tkd_section)) {
-                    BeltSelectField(
-                        belt = state.belt,
-                        onBeltChange = { state.belt = it },
-                        label = stringResource(R.string.athlete_tkd_belt),
-                        placeholder = stringResource(R.string.athlete_tkd_belt_placeholder),
-                        trailingIcon = painterResource(R.drawable.ic_athlete_chevron_down),
-                    )
-                    SkTextField(
-                        value = state.tkdSchool,
-                        onValueChange = { state.tkdSchool = it },
-                        label = stringResource(R.string.athlete_tkd_school),
-                        placeholder = stringResource(R.string.athlete_tkd_school_placeholder),
-                    )
-                }
-            }
-            if (Sport.SWIMMING in state.sports) {
-                SportSectionCard(Sport.SWIMMING, stringResource(R.string.athlete_swimming_section)) {
-                    SkTextField(
-                        value = state.swimmingClub,
-                        onValueChange = { state.swimmingClub = it },
-                        label = stringResource(R.string.athlete_swimming_club),
-                        placeholder = stringResource(R.string.athlete_swimming_club_placeholder),
-                    )
-                }
-            }
+            SportDetailSections(state)
         }
     }
 
@@ -376,34 +346,10 @@ private val Sport.subtitleRes: Int
         Sport.ATHLETICS -> R.string.athlete_sport_athletics_subtitle
     }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun BirthDatePickerDialog(initialMillis: Long?, onConfirm: (Long?) -> Unit, onDismiss: () -> Unit) {
-    val pickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = { onConfirm(pickerState.selectedDateMillis) }) {
-                Text(stringResource(R.string.athlete_dialog_ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.athlete_dialog_cancel)) }
-        },
-    ) {
-        DatePicker(state = pickerState)
-    }
-}
-
-/** "15 de mayo de 2015". El DatePicker entrega medianoche UTC. */
-private fun formatBirthDate(millis: Long): String =
-    SimpleDateFormat("d 'de' MMMM 'de' yyyy", Locale("es", "MX"))
-        .apply { timeZone = TimeZone.getTimeZone("UTC") }
-        .format(Date(millis))
-
 /** Estado de ejemplo igual al diseño de Figma. */
 private val FigmaSample = AthleteDraft(
-    name = "Mateo Gómez",
+    firstName = "Mateo",
+    lastName = "Gómez",
     birthDateMillis = 1_431_648_000_000L, // 15 may 2015 UTC
     colorIndex = 0,
     sports = setOf(Sport.TAEKWONDO, Sport.SWIMMING),
