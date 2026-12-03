@@ -83,6 +83,7 @@ feature/<x>/               com.invex.sportkid.feature.<x>
 - `core:ui` depende de `core:designsystem` y `core:model`.
 - `feature:*` depende de `core:ui` (y por él de `designsystem`/`model`), **nunca** de otro feature.
 - Solo `:app` conoce a todos los features y los conecta. Si una pieza se necesita en dos features, sube a `core:ui` (o a `core:designsystem` si no tiene dominio).
+- **Capa de datos ([ADR-001](docs/adr/ADR-001-capa-de-red-y-datos.md), aún sin crear):** `core:network` y `core:database` dependen solo de `core:model` y no se conocen entre sí; `core:data` depende de los tres y expone **interfaces** de repositorio con modelos de `core:model` (nunca DTO ni filas); `feature:*` puede depender de `core:data`, **nunca** de `core:network` ni `core:database`. Los tres módulos y `core:model` son Kotlin Multiplatform (`androidTarget()` + `jvm()`), con kotlinx-datetime; `java.time` queda solo en `core:ui` y los features hasta migrar la UI.
 
 ### Patrón de pantalla
 
@@ -103,7 +104,7 @@ fun RaceFormScreen(
 - Las pantallas son **stateless respecto a la app**: reciben datos y callbacks; ninguna recibe `NavController` ni importa otro feature. La navegación vive en `SportKidApp` (`Destination`, `*Return` para volver a donde se abrió).
 - El estado local de formularios y filtros va en un holder `@Stable` (`AgendaState`, `NewTrainingState`, `CreateAthleteState`) con `rememberSaveable(saver = …)`.
 - Datos: `object <X>Samples` en `<X>Models.kt` mientras no haya capa de datos. Mismos dos hijos en todos los mocks: **Mateo** (azul) y **Sofía** (rosa).
-- Cuando lleguen datos reales, el siguiente paso es `ViewModel` + `UiState` `@Immutable` por pantalla (Screen stateful → Content stateless) y repositorios en un módulo `core:data`; eso requiere decisión explícita y actualizar este archivo.
+- Cuando lleguen datos reales, el siguiente paso es `ViewModel` + `UiState` `@Immutable` por pantalla (Screen stateful → Content stateless) con repositorios de `core:data`. La capa de datos está decidida en [ADR-001](docs/adr/ADR-001-capa-de-red-y-datos.md) (offline-first: los repositorios leen de la base como `Flow` y escriben en la base + cola de salida, nunca esperan a la red; plan de adopción en 6 PR, §4). Inyección de dependencias, `ViewModel` y Navigation necesitan su propio ADR antes del paso 4. El contrato y las decisiones del API están en [`docs/api/README.md`](docs/api/README.md).
 
 ---
 
@@ -119,7 +120,7 @@ fun RaceFormScreen(
 - **Prohibido en `src/main`:** `!!`, `GlobalScope`, `runBlocking`, `android.util.Log`, `println`, código comentado, emojis en la UI.
 - **Fechas:** "hoy" entra como parámetro (`today: LocalDate = LocalDate.now()` solo como default de la pantalla, nunca dentro de modelos o lógica), para que previews y capturas sean deterministas.
 - **Tamaño:** archivos nuevos ≤ 400 líneas; composables > 60 líneas se dividen en secciones `private`.
-- **Dependencias:** solo vía `gradle/libs.versions.toml`. Cualquier librería nueva (Navigation, Hilt, Room, Retrofit, Firebase…) se discute antes y se registra aquí.
+- **Dependencias:** solo vía `gradle/libs.versions.toml`. Cualquier librería nueva se discute antes (ADR en `docs/adr/` si cambia la arquitectura) y se registra aquí. **Aprobadas por ADR-001, aún sin agregar:** Ktor Client (OkHttp/Darwin), kotlinx.serialization, SQLDelight, kotlinx-datetime, Coil 3, WorkManager, DataStore + Tink, kotlinx-coroutines-test y Turbine (pruebas); versión = última estable compatible con el Kotlin del proyecto. **Descartadas por no ser multiplataforma:** Retrofit, Room clásico, Moshi/Gson, Glide, `EncryptedSharedPreferences`; Koin/Hilt pendientes de ADR. DTO escritos a mano, sin generador de OpenAPI.
 - **Commits:** `<tipo>(<ámbito>): <descripción imperativa en minúscula> (#<n>)` con tipo `feat|fix|refactor|test|docs|chore|build|revert`, ámbito = módulo (`feat(home): …`, `docs(catalogo): …`) e issue/PR de GitHub opcional al final. Lo valida `.githooks/commit-msg`. Commit solo cuando se pida.
 - **Changelog:** un PR que cambia `src/main` agrega `changelog.d/<id|+slug>.<added|changed|refactored|deprecated|removed|fixed|security>.md` con una línea en español orientada al usuario; `CHANGELOG.md` lo genera towncrier, nunca a mano (`changelog.d/template/TOWNCRIER_README.md`).
 
@@ -140,7 +141,7 @@ fun RaceFormScreen(
 | ID | Descripción | Severidad |
 |----|-------------|-----------|
 | TD-SK-001 | Sin tests: solo `ExampleUnitTest`/`ExampleInstrumentedTest` de la plantilla. Faltan Compose UI tests de los holders de estado y screenshots (Roborazzi, README §6.3) | 🟠 Alto |
-| TD-SK-002 | Sin capa de datos: todo sale de `*Samples`; guardar en formularios es `TODO` (32 `TODO` en el código) | 🟠 Alto |
+| TD-SK-002 | Sin capa de datos: todo sale de `*Samples`; guardar en formularios es `TODO` (32 `TODO` en el código). Plan: ADR-001 §4 | 🟠 Alto |
 | TD-SK-003 | Navegación por estado en `MainActivity.kt` (432 líneas, 20 `Destination`); migrar a Navigation Compose con rutas tipadas | 🟡 Medio |
 | TD-SK-004 | ~515 literales `N.dp` en `feature/` y 58 en `core:ui` (README §6.2 pide `LocalSpacing`); 3 `Color(0x…)` fuera de `theme/` (`BeltUi.kt`, `ThemeScreen.kt` y una preview de `SkChip.kt`) | 🟡 Medio |
 | TD-SK-005 | 19 archivos > 400 líneas (máx. `AthleteProfileScreen.kt`, 726) | 🟡 Medio |
@@ -163,6 +164,8 @@ fun RaceFormScreen(
 | Tokens, átomos (M), organismos (O), plantillas (T) y pantallas (P) | [`README.md`](README.md) §1–§4 |
 | Vocabulario de estados y formatos | [`README.md`](README.md) §5 y §7 |
 | Qué componentes/pantallas/assets ya existen | [`docs/ui-catalogo/index.html`](docs/ui-catalogo/index.html) · skill `/catalogo-ui-sportkid` |
+| Decisiones de arquitectura (ADR) | [`docs/adr/README.md`](docs/adr/README.md) · [ADR-001 capa de red y datos](docs/adr/ADR-001-capa-de-red-y-datos.md) |
+| Plan del API, decisiones D-1…D-38 y contrato OpenAPI (fases 1–5) | [`docs/api/README.md`](docs/api/README.md) · [`docs/api/sportkid-api.yaml`](docs/api/sportkid-api.yaml) · `docs/api/referencia-kensho/` solo como referencia |
 | Plantilla de PR | [`PULL_REQUEST_TEMPLATE.md`](PULL_REQUEST_TEMPLATE.md) |
 | Changelog y fragmentos | [`CHANGELOG.md`](CHANGELOG.md) · [`changelog.d/template/TOWNCRIER_README.md`](changelog.d/template/TOWNCRIER_README.md) |
 | Estilo para Copilot | [`copilot-instructions.yml`](copilot-instructions.yml) |
