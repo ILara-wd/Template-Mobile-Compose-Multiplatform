@@ -18,10 +18,7 @@
     <string name="expenses_percent">%1$d%%</string>
     <string name="expenses_detail">(%1$s)</string>
     <string name="expenses_and">" y "</string>
-    <string name="expenses_category_monthly">mensualidad</string>
-    <string name="expenses_category_tournament">torneo</string>
-    <string name="expenses_category_exam">examen</string>
-    <string name="expenses_category_race">inscripciones</string>
+    <string name="expenses_other_sport">Otros</string>
 
     <string name="expenses_pending_title">Pendiente de pago: %1$s</string>
     <string name="expenses_pending_badge">Próximo</string>
@@ -42,8 +39,49 @@
     <string name="expenses_and_names">%1$s y %2$s</string>
     <string name="expenses_paid">Pagado</string>
     <string name="expenses_pending">Pendiente</string>
+    <string name="expenses_expanded">Detalle abierto</string>
+    <string name="expenses_collapsed">Detalle cerrado</string>
+    <string name="expenses_breakdown_title">Desglose por hijo</string>
+    <string name="expenses_paid_on">Pagado el %1$s</string>
+    <string name="expenses_paid_on_method">Pagado el %1$s · %2$s</string>
+    <string name="expenses_pay">Pagar</string>
+    <string name="expenses_skip_month">Quitar este mes</string>
     <string name="expenses_empty">No hay gastos en este periodo con los filtros elegidos.</string>
 
     <string name="expenses_tax_receipts">Comprobantes fiscales</string>
     <string name="expenses_register">Registrar gasto</string>
+
+    <!-- Diálogo de pago (D-27) -->
+    <string name="expenses_pay_title">Registrar pago</string>
+    <string name="expenses_pay_summary">%1$s · %2$s</string>
+    <string name="expenses_pay_date">Fecha de pago</string>
+    <string name="expenses_pay_date_future">La fecha de pago no puede ser futura</string>
+    <string name="expenses_pay_method">Método de pago (opcional)</string>
+    <string name="expenses_pay_confirm">Confirmar pago</string>
+
+    <!-- Quitar un mes de una mensualidad (D-29) -->
+    <string name="expenses_skip_title">¿Quitar este mes?</string>
+    <string name="expenses_skip_message">%1$s no se cobrará este mes y no volverá a generarse. Solo se puede quitar si aún no está pagada.</string>
+
+    <!-- P16b Registrar gasto -->
+    <string name="expense_form_title">Registrar gasto</string>
+    <string name="expense_form_close">Cerrar</string>
+    <string name="expense_form_concept">Concepto</string>
+    <string name="expense_form_concept_hint">Goggles y gorra</string>
+    <string name="expense_form_total">Monto total</string>
+    <string name="expense_form_date">Fecha</string>
+    <string name="expense_form_category">Categoría</string>
+    <string name="expense_form_sport">Deporte (opcional)</string>
+    <string name="expense_form_no_sport">Sin deporte</string>
+    <string name="expense_form_athletes">¿De quién es el gasto?</string>
+    <string name="expense_form_athletes_hint">Elige uno o varios hijos. Con varios se registra una parte por hijo.</string>
+    <string name="expense_form_split_title">Reparto</string>
+    <string name="expense_form_split_equal">Partes iguales</string>
+    <string name="expense_form_split_custom">Montos por hijo</string>
+    <string name="expense_form_share_cd">Monto de %1$s</string>
+    <string name="expense_form_balanced">La suma cuadra con el total</string>
+    <string name="expense_form_missing">Faltan %1$s por repartir</string>
+    <string name="expense_form_excess">Sobran %1$s: la suma supera el total</string>
+    <string name="expense_form_save">Guardar gasto</string>
+    <string name="expense_form_save_note">Se guarda un gasto por hijo y se sincroniza con el círculo familiar</string>
 </resources>

@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.invex.sportkid.core.designsystem.theme.AppPalette
 import com.invex.sportkid.core.designsystem.theme.SportKidTheme
 import com.invex.sportkid.core.designsystem.theme.ThemeMode
+import com.invex.sportkid.feature.expenses.ExpenseFormScreen
 import com.invex.sportkid.feature.expenses.ExpensesScreen
 import com.invex.sportkid.feature.settings.SettingsSamples
 import com.invex.sportkid.feature.settings.SettingsScreen
@@ -79,7 +80,7 @@ class MainActivity : ComponentActivity() {
 }
 
 /** Flujo P01 → P04 y la app principal (T1). Navegación por estado hasta agregar Navigation Compose. */
-private enum class Destination { Splash, Login, Welcome, CreateAthlete, Main, NewTraining, AthleteProfile, Taekwondo, BeltExam, Tournament, Swimming, SwimMeet, Athletics, RaceForm, ShareQr, JoinCode, JoinPreview, Members, Settings, Theme }
+private enum class Destination { Splash, Login, Welcome, CreateAthlete, Main, NewTraining, AthleteProfile, Taekwondo, BeltExam, Tournament, Swimming, SwimMeet, Athletics, RaceForm, ExpenseForm, ShareQr, JoinCode, JoinPreview, Members, Settings, Theme }
 
 /**
  * Solo en debug: abre una pantalla directamente para el catálogo de UI y las capturas
@@ -159,6 +160,7 @@ private fun SportKidApp(
     BackHandler(enabled = destination == Destination.BeltExam || destination == Destination.Tournament) {
         destination = formReturn
     }
+    BackHandler(enabled = destination == Destination.ExpenseForm) { destination = Destination.Main }
     BackHandler(enabled = destination == Destination.ShareQr) { destination = shareReturn }
     BackHandler(enabled = destination == Destination.Members) { destination = Destination.AthleteProfile }
     BackHandler(enabled = destination == Destination.JoinCode) { destination = Destination.Welcome }
@@ -224,10 +226,15 @@ private fun SportKidApp(
                     },
                     modifier = modifier,
                 )
-                // TODO: registrar gasto, comprobantes y exportar.
-                MainTab.Expenses -> ExpensesScreen(modifier = modifier)
+                // TODO: comprobantes y exportar.
+                MainTab.Expenses -> ExpensesScreen(onRegister = { destination = Destination.ExpenseForm }, modifier = modifier)
             }
         }
+
+        Destination.ExpenseForm -> ExpenseFormScreen(
+            onClose = { destination = Destination.Main },
+            onSave = { destination = Destination.Main }, // TODO: guardar un gasto por hijo en el repositorio de gastos.
+        )
 
         Destination.NewTraining -> NewTrainingScreen(
             onClose = { destination = Destination.Main },

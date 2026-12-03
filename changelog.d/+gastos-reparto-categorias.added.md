@@ -1,0 +1,1 @@
+Gastos: los gastos repartidos entre hijos se ven en una fila con su desglose, se pueden registrar con reparto en partes iguales o por montos, hay 10 categorías con icono, el pago pide fecha y método y una mensualidad pendiente se puede quitar del mes.

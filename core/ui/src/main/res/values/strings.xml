@@ -44,6 +44,22 @@
     <string name="payment_status_paid">Pagado</string>
     <string name="payment_status_pending">Pendiente de pago</string>
 
+    <!-- Categorías de gasto (D-26) y método de pago (D-27) -->
+    <string name="expense_category_monthly">mensualidad</string>
+    <string name="expense_category_class">clases</string>
+    <string name="expense_category_exam">examen</string>
+    <string name="expense_category_tournament">torneo</string>
+    <string name="expense_category_competition">competencia</string>
+    <string name="expense_category_race">inscripciones</string>
+    <string name="expense_category_equipment">equipo</string>
+    <string name="expense_category_uniform">uniforme</string>
+    <string name="expense_category_transport">transporte</string>
+    <string name="expense_category_other">otros</string>
+    <string name="payment_method_cash">Efectivo</string>
+    <string name="payment_method_card">Tarjeta</string>
+    <string name="payment_method_transfer">Transferencia</string>
+    <string name="payment_method_other">Otro</string>
+
     <!-- Estado de la sesión de entrenamiento -->
     <string name="occurrence_status_attended">Asistió</string>
     <string name="occurrence_status_missed">Faltó</string>
